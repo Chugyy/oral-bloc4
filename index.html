@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Étude de cas — Développement de l'activité — Bloc 4</title>
+<meta name="description" content="Support d'oral Bloc 4 — Étude de cas : développement de l'activité d'un centre de profit immobilier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#11416D;
+  --navy-deep:#0B2A47;
+  --navy-soft:#2B6091;
+  --rose:#EE1E57;
+  --rose-soft:#FDECF1;
+  --ink:#16202B;
+  --grey:#64748B;
+  --grey-line:#E2E8F0;
+  --paper:#FFFFFF;
+  --wash:#F5F7FA;
+  --green:#0F766E;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--navy-deep);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  color:var(--ink);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{
+  width:1280px;height:720px;position:relative;
+  transform-origin:center center;
+  background:var(--paper);
+  box-shadow:0 24px 80px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.slide{
+  position:absolute;inset:0;
+  padding:64px 76px 72px;
+  display:none;
+  flex-direction:column;
+  background:var(--paper);
+}
+.slide.active{display:flex;animation:in .45s cubic-bezier(.22,.8,.3,1)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- structure ---------- */
+.eyebrow{
+  font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--rose);margin-bottom:14px;
+}
+h2{font-size:40px;line-height:1.12;font-weight:700;color:var(--navy);letter-spacing:-.02em}
+.sub{margin-top:12px;font-size:18px;color:var(--grey);font-weight:400;max-width:900px;line-height:1.45}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:26px}
+.rule{width:64px;height:4px;background:var(--rose);border-radius:2px;margin-top:18px}
+.foot{
+  position:absolute;left:76px;right:76px;bottom:26px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;color:#93A2B4;border-top:1px solid var(--grey-line);padding-top:12px;
+}
+.foot b{color:var(--navy);font-weight:600}
+.accent-bar{position:absolute;top:0;left:0;width:100%;height:6px;background:linear-gradient(90deg,var(--navy) 0%,var(--navy) 62%,var(--rose) 62%,var(--rose) 100%)}
+
+/* ---------- cover ---------- */
+.cover{background:var(--navy);padding:0}
+.cover .inner{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+.cover .kicker{color:#8FB6D8;font-size:14px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.cover h1{
+  margin-top:22px;color:#fff;font-size:56px;line-height:1.08;font-weight:700;letter-spacing:-.025em;max-width:920px;
+}
+.cover .lead{margin-top:20px;color:#C6D9EA;font-size:21px;font-weight:400;max-width:760px;line-height:1.45}
+.cover .rule{background:var(--rose);width:84px;margin-top:30px}
+.cover .names{margin-top:38px;display:flex;gap:44px}
+.cover .name{color:#fff;font-size:19px;font-weight:600}
+.cover .name span{display:block;color:#8FB6D8;font-size:13px;font-weight:500;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+.cover .cornermark{position:absolute;inset:0;background:
+  radial-gradient(circle at 104% -6%,rgba(238,30,87,.34) 0%,rgba(238,30,87,.10) 34%,rgba(238,30,87,0) 62%)}
+.cover .foot{border-top-color:rgba(255,255,255,.14);color:#7F9DBB;left:90px;right:90px}
+.cover .foot b{color:#fff}
+
+/* ---------- kpi cards ---------- */
+.cards{display:grid;gap:20px}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c2{grid-template-columns:repeat(2,1fr)}
+.card{
+  border:1px solid var(--grey-line);border-radius:12px;padding:24px 26px;background:var(--paper);
+  border-top:4px solid var(--navy);
+}
+.card.rose{border-top-color:var(--rose)}
+.card .lab{font-size:13.5px;font-weight:600;color:var(--grey);letter-spacing:.02em;min-height:34px;line-height:1.3}
+.card .val{margin-top:10px;font-size:36px;font-weight:700;color:var(--navy);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .val.neg{color:var(--rose)}
+.card .val.pos{color:var(--green)}
+.card .note{margin-top:8px;font-size:13px;color:var(--grey);line-height:1.4}
+
+/* ---------- waterfall / SIG ---------- */
+.sig{display:flex;align-items:flex-end;gap:26px;height:250px;padding-top:6px}
+.sig .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.sig .bar{border-radius:8px 8px 0 0;background:var(--navy);position:relative}
+.sig .col:nth-child(2) .bar{background:var(--navy-soft)}
+.sig .col:nth-child(3) .bar{background:#5E92BE}
+.sig .col:nth-child(4) .bar{background:var(--rose)}
+.sig .amt{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.sig .col:nth-child(4) .amt{color:var(--rose)}
+.sig .cap{margin-top:12px;font-size:14px;font-weight:600;color:var(--ink)}
+.sig .cap span{display:block;font-weight:400;color:var(--grey);font-size:12.5px;margin-top:4px;line-height:1.35}
+
+/* ---------- table ---------- */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:15px 18px;font-size:17px;border-bottom:1px solid var(--grey-line)}
+th:first-child,td:first-child{text-align:left}
+thead th{
+  font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:600;
+  border-bottom:2px solid var(--navy);padding-bottom:10px;
+}
+tbody td{font-weight:600;color:var(--navy)}
+tbody td:first-child{font-weight:500;color:var(--ink)}
+tbody tr:last-child td{border-bottom:none}
+td.neg{color:var(--rose)}
+td.pos{color:var(--green)}
+tr.total td{background:var(--wash);font-size:19px}
+
+/* ---------- equation ---------- */
+.eq{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap}
+.eq .box{
+  border:1px solid var(--grey-line);border-radius:12px;padding:26px 34px;text-align:center;min-width:230px;background:var(--paper)
+}
+.eq .box.hi{background:var(--navy);border-color:var(--navy)}
+.eq .box .l{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--grey)}
+.eq .box.hi .l{color:#8FB6D8}
+.eq .box .v{margin-top:9px;font-size:38px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.eq .box.hi .v{color:#fff}
+.eq .op{font-size:30px;font-weight:600;color:var(--rose)}
+.eq.compact{gap:18px}
+.eq.compact .box{padding:14px 26px;min-width:190px}
+.eq.compact .box .v{font-size:26px;margin-top:5px}
+.eq.compact .op{font-size:20px}
+
+/* ---------- axes / list ---------- */
+.axes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.axis{border:1px solid var(--grey-line);border-radius:12px;padding:26px;display:flex;flex-direction:column;background:var(--paper)}
+.axis .num{
+  width:34px;height:34px;border-radius:8px;background:var(--rose-soft);color:var(--rose);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;margin-bottom:16px
+}
+.axis h3{font-size:19px;font-weight:700;color:var(--navy);line-height:1.25}
+.axis ul{margin-top:14px;list-style:none;display:flex;flex-direction:column;gap:10px}
+.axis li{font-size:15px;color:var(--ink);line-height:1.4;padding-left:15px;position:relative}
+.axis li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--rose)}
+
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.kpi{border:1px solid var(--grey-line);border-radius:12px;padding:22px 18px;text-align:center;background:var(--paper);display:flex;flex-direction:column}
+.kpi .n{font-size:12px;font-weight:700;color:var(--rose);letter-spacing:.1em}
+.kpi .t{margin-top:14px;font-size:16px;font-weight:600;color:var(--navy);line-height:1.32;flex:1}
+.kpi .f{margin-top:14px;font-size:12px;color:var(--grey);border-top:1px solid var(--grey-line);padding-top:10px}
+
+.keymsg{
+  margin-top:26px;background:var(--rose-soft);border-left:4px solid var(--rose);border-radius:0 10px 10px 0;
+  padding:20px 26px;font-size:18px;color:var(--navy);font-weight:600;line-height:1.45
+}
+.keymsg em{font-style:normal;color:var(--rose)}
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:16px;align-items:flex-start;border:1px solid var(--grey-line);border-radius:10px;padding:18px 20px}
+.step .i{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.step .tx{font-size:15.5px;line-height:1.42;color:var(--ink)}
+.step .tx b{color:var(--navy)}
+
+.concl{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.concl .item{border:1px solid var(--grey-line);border-left:4px solid var(--rose);border-radius:0 10px 10px 0;padding:22px 26px}
+.concl .item h3{font-size:19px;color:var(--navy);font-weight:700}
+.concl .item p{margin-top:8px;font-size:15px;color:var(--grey);line-height:1.45}
+
+.delta{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px}
+.delta.down{background:var(--rose-soft);color:var(--rose)}
+.delta.up{background:#E7F5F2;color:var(--green)}
+
+/* ---------- chrome ---------- */
+#chrome{position:fixed;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;justify-content:center;gap:18px;pointer-events:none}
+#chrome .btn{
+  pointer-events:auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:14px;line-height:1;
+  display:flex;align-items:center;justify-content:center;transition:.15s
+}
+#chrome .btn:hover{background:rgba(255,255,255,.2)}
+#dots{display:flex;gap:8px;pointer-events:auto}
+#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);cursor:pointer;transition:.2s}
+#dots i.on{background:var(--rose);width:20px;border-radius:4px}
+#count{color:rgba(255,255,255,.55);font-size:12.5px;font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+#hint{position:fixed;top:14px;right:18px;color:rgba(255,255,255,.35);font-size:11.5px;letter-spacing:.04em}
+
+@media print{
+  body{overflow:visible;background:#fff}
+  #chrome,#hint{display:none}
+  #viewport{position:static}
+  #stage{transform:none!important;box-shadow:none;width:1280px;height:720px}
+  .slide{display:flex!important;position:relative;page-break-after:always;animation:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+
+<div id="viewport"><div id="stage">
+
+<!-- 1 ─ TITRE -->
+<section class="slide cover active">
+  <div class="cornermark"></div>
+  <div class="inner">
+    <div class="kicker">Bloc 4 — Épreuve orale</div>
+    <h1>Développement de l'activité d'un centre de profit immobilier</h1>
+    <div class="rule"></div>
+    <p class="lead">Étude de cas : analyse financière, hypothèse de baisse d'activité et plan de relance.</p>
+    <div class="names">
+      <div class="name">Lauryne Rivière</div>
+      <div class="name">Shaïra Randrianasolo</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>Bloc 4</b> — Étude de cas</span><span>Exercices 2027 · 2028 · 2029</span></div>
+</section>
+
+<!-- 2 ─ SITUATION DE DÉPART -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Point de départ</div>
+  <h2>La situation financière en 2027</h2>
+  <p class="sub">Une activité rentable, mais un résultat qui repose sur un équilibre étroit entre chiffre d'affaires et charges.</p>
+  <div class="body">
+    <div class="cards c3">
+      <div class="card">
+        <div class="lab">Chiffre d'affaires 2027</div>
+        <div class="val">745 500 €</div>
+        <div class="note">Base de référence de l'étude</div>
+      </div>
+      <div class="card">
+        <div class="lab">Charges d'exploitation</div>
+        <div class="val">678 165 €</div>
+        <div class="note">Soit 91 % du chiffre d'affaires</div>
+      </div>
+      <div class="card rose">
+        <div class="lab">Résultat de l'exercice</div>
+        <div class="val pos">50 190 €</div>
+        <div class="note">Bénéfice net dégagé sur l'exercice</div>
+      </div>
+    </div>
+    <div class="keymsg">Les charges absorbent <em>la quasi-totalité</em> du chiffre d'affaires : la marge de sécurité est faible.</div>
+  </div>
+  <div class="foot"><span><b>02</b> — Situation financière de départ</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 3 ─ SIG -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Analyse</div>
+  <h2>Les soldes intermédiaires de gestion</h2>
+  <p class="sub">Les SIG décomposent le résultat par paliers : ils montrent à quel niveau la richesse est créée, puis absorbée.</p>
+  <div class="body">
+    <div class="sig">
+      <div class="col">
+        <div class="amt">745 500 €</div>
+        <div class="bar" style="height:100%"></div>
+        <div class="cap">Chiffre d'affaires<span>Ce que l'activité rapporte</span></div>
+      </div>
+      <div class="col">
+        <div class="amt">283 125 €</div>
+        <div class="bar" style="height:38%"></div>
+        <div class="cap">Valeur ajoutée<span>La richesse réellement créée</span></div>
+      </div>
+      <div class="col">
+        <div class="amt">73 335 €</div>
+        <div class="bar" style="height:10%"></div>
+        <div class="cap">Excédent brut d'exploitation<span>La performance du métier</span></div>
+      </div>
+      <div class="col">
+        <div class="amt">67 335 €</div>
+        <div class="bar" style="height:9%"></div>
+        <div class="cap">Résultat d'exploitation<span>Ce qui reste après amortissements</span></div>
+      </div>
+    </div>
+    <div class="keymsg">De la valeur ajoutée à l'EBE, <em>près de 210 000 €</em> sont absorbés par les charges de personnel et les impôts et taxes.</div>
+  </div>
+  <div class="foot"><span><b>03</b> — Analyse des SIG</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 4 ─ HYPOTHÈSE -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Simulation 2028</div>
+  <h2>Hypothèse d'une baisse d'activité de 25 %</h2>
+  <p class="sub">On teste la résistance du centre de profit : que se passe-t-il si le chiffre d'affaires chute d'un quart ?</p>
+  <div class="body">
+    <div class="eq">
+      <div class="box">
+        <div class="l">CA 2027</div>
+        <div class="v">745 500 €</div>
+      </div>
+      <div class="op">×</div>
+      <div class="box">
+        <div class="l">Taux retenu</div>
+        <div class="v">75 %</div>
+      </div>
+      <div class="op">=</div>
+      <div class="box hi">
+        <div class="l">CA 2028 simulé</div>
+        <div class="v">559 125 €</div>
+      </div>
+    </div>
+    <div class="keymsg">Hypothèse structurante : les <em>charges d'exploitation restent inchangées</em> — elles sont majoritairement fixes à court terme.</div>
+  </div>
+  <div class="foot"><span><b>04</b> — Hypothèse de baisse de 25 %</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 5 ─ IMPACT -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Conséquences</div>
+  <h2>Un basculement du bénéfice à la perte</h2>
+  <p class="sub">Le chiffre d'affaires baisse de 25 %, mais l'effet sur le résultat est bien plus violent.</p>
+  <div class="body">
+    <table>
+      <thead>
+        <tr><th>Indicateur</th><th>2027</th><th>2028 simulé</th><th>Écart</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Valeur ajoutée</td><td>283 125 €</td><td class="neg">96 750 €</td><td class="neg">− 186 375 €</td></tr>
+        <tr><td>Excédent brut d'exploitation</td><td>73 335 €</td><td class="neg">− 113 040 €</td><td class="neg">− 186 375 €</td></tr>
+        <tr class="total"><td>Résultat de l'exercice</td><td class="pos">+ 50 190 €</td><td class="neg">− 134 167 €</td><td class="neg">− 184 357 €</td></tr>
+      </tbody>
+    </table>
+    <div class="keymsg">Avec des charges fixes, une baisse de 25 % du CA suffit à faire perdre <em>184 357 €</em> de résultat : c'est l'effet de levier d'exploitation.</div>
+  </div>
+  <div class="foot"><span><b>05</b> — Impact sur les résultats</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 6 ─ PLAN D'ACTION -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Réponse opérationnelle</div>
+  <h2>Un plan d'action en trois axes</h2>
+  <p class="sub">Agir sur les deux leviers du résultat — les recettes et les charges — et sécuriser l'avenir par des revenus récurrents.</p>
+  <div class="body">
+    <div class="axes">
+      <div class="axis">
+        <div class="num">1</div>
+        <h3>Développer le chiffre d'affaires</h3>
+        <ul>
+          <li>Prospection ciblée de nouveaux mandats</li>
+          <li>Communication et visibilité de l'agence</li>
+          <li>Fidélisation et recommandation client</li>
+        </ul>
+      </div>
+      <div class="axis">
+        <div class="num">2</div>
+        <h3>Maîtriser les charges</h3>
+        <ul>
+          <li>Revue poste par poste des charges d'exploitation</li>
+          <li>Renégociation des contrats et fournisseurs</li>
+          <li>Priorisation des dépenses utiles à l'activité</li>
+        </ul>
+      </div>
+      <div class="axis">
+        <div class="num">3</div>
+        <h3>Développer la gestion locative</h3>
+        <ul>
+          <li>Créer des revenus récurrents et prévisibles</li>
+          <li>Réduire la dépendance aux ventes</li>
+          <li>Stabiliser le chiffre d'affaires dans la durée</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>06</b> — Plan d'action</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 7 ─ PILOTAGE -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Méthode</div>
+  <h2>Piloter le plan, pas seulement le décider</h2>
+  <div class="body">
+    <div class="split">
+      <div class="steps">
+        <div class="step"><div class="i">1</div><div class="tx"><b>Suivi budgétaire mensuel</b> — un budget prévisionnel détaillé, comparé chaque mois au réalisé.</div></div>
+        <div class="step"><div class="i">2</div><div class="tx"><b>Tableau de bord</b> — un support unique qui regroupe les indicateurs clés de l'activité.</div></div>
+        <div class="step"><div class="i">3</div><div class="tx"><b>Analyse des écarts</b> — identifier l'origine de chaque écart entre prévu et réel.</div></div>
+        <div class="step"><div class="i">4</div><div class="tx"><b>Action corrective</b> — ajuster sans attendre la clôture de l'exercice.</div></div>
+      </div>
+      <div>
+        <div class="card rose" style="border-top-width:4px">
+          <div class="lab">Message clé</div>
+          <div class="val" style="font-size:26px;line-height:1.3">Comparer le réel<br>au prévisionnel</div>
+          <div class="note" style="font-size:15px;margin-top:14px">Un écart détecté en janvier se corrige. Un écart découvert en décembre se subit.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>07</b> — Pilotage</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 8 ─ KPI -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Tableau de bord</div>
+  <h2>Les cinq indicateurs de suivi</h2>
+  <p class="sub">Cinq indicateurs suffisent : deux mesurent l'activité commerciale, trois mesurent la performance financière.</p>
+  <div class="body">
+    <div class="kpis">
+      <div class="kpi"><div class="n">KPI 1</div><div class="t">Chiffre d'affaires mensuel</div><div class="f">Mensuel</div></div>
+      <div class="kpi"><div class="n">KPI 2</div><div class="t">Nombre de mandats signés</div><div class="f">Mensuel</div></div>
+      <div class="kpi"><div class="n">KPI 3</div><div class="t">Nombre de ventes réalisées</div><div class="f">Mensuel</div></div>
+      <div class="kpi"><div class="n">KPI 4</div><div class="t">Montant des charges d'exploitation</div><div class="f">Mensuel</div></div>
+      <div class="kpi"><div class="n">KPI 5</div><div class="t">Résultat mensuel</div><div class="f">Mensuel</div></div>
+    </div>
+    <div class="keymsg">Les mandats signés annoncent les ventes à venir : c'est <em>l'indicateur d'alerte le plus précoce</em>.</div>
+  </div>
+  <div class="foot"><span><b>08</b> — Les 5 KPI</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 9 ─ PROJECTION 2029 -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Projection</div>
+  <h2>2029 : le retour à la rentabilité</h2>
+  <p class="sub">Avec une reprise d'activité de 30 % et des charges maîtrisées, le centre de profit redevient bénéficiaire.</p>
+  <div class="body">
+    <div class="eq compact" style="margin-bottom:28px">
+      <div class="box">
+        <div class="l">CA 2028</div>
+        <div class="v">559 125 €</div>
+      </div>
+      <div class="op">+ 30 %</div>
+      <div class="box hi">
+        <div class="l">CA 2029</div>
+        <div class="v">726 863 €</div>
+      </div>
+    </div>
+    <div class="cards c3">
+      <div class="card">
+        <div class="lab">Chiffre d'affaires 2029</div>
+        <div class="val">726 863 €</div>
+        <div class="note">Effet du plan de relance</div>
+      </div>
+      <div class="card">
+        <div class="lab">Charges d'exploitation 2029</div>
+        <div class="val">594 229 €</div>
+        <div class="note">Effet de la maîtrise des charges</div>
+      </div>
+      <div class="card rose">
+        <div class="lab">Résultat courant avant impôts</div>
+        <div class="val pos">127 981 €</div>
+        <div class="note"><span class="delta up">Retour à un résultat positif</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>09</b> — Projection 2029</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+<!-- 10 ─ CONCLUSION -->
+<section class="slide">
+  <div class="accent-bar"></div>
+  <div class="eyebrow">Conclusion</div>
+  <h2>Quatre engagements pour développer l'activité</h2>
+  <div class="body">
+    <div class="concl">
+      <div class="item">
+        <h3>Relancer l'activité</h3>
+        <p>Prospection et communication pour reconstruire le chiffre d'affaires.</p>
+      </div>
+      <div class="item">
+        <h3>Maîtriser les charges</h3>
+        <p>Réduire le poids des charges fixes pour protéger le résultat.</p>
+      </div>
+      <div class="item">
+        <h3>Développer la gestion locative</h3>
+        <p>Installer des revenus récurrents, moins sensibles aux cycles.</p>
+      </div>
+      <div class="item">
+        <h3>Piloter par les KPI</h3>
+        <p>Mesurer chaque mois, analyser les écarts, corriger vite.</p>
+      </div>
+    </div>
+    <div class="keymsg">De <em>− 134 167 €</em> en 2028 à <em>+ 127 981 €</em> en 2029 : le redressement passe par l'action, pas par l'attente.</div>
+  </div>
+  <div class="foot"><span><b>10</b> — Conclusion · Merci de votre attention</span><span>Rivière · Randrianasolo</span></div>
+</section>
+
+</div></div>
+
+<div id="hint">← → pour naviguer</div>
+<div id="chrome">
+  <button class="btn" id="prev" aria-label="Diapositive précédente">‹</button>
+  <div id="dots"></div>
+  <span id="count"></span>
+  <button class="btn" id="next" aria-label="Diapositive suivante">›</button>
+</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var stage=document.getElementById('stage');
+  var dots=document.getElementById('dots');
+  var count=document.getElementById('count');
+  var i=0;
+
+  slides.forEach(function(_,n){
+    var d=document.createElement('i');
+    d.addEventListener('click',function(){go(n)});
+    dots.appendChild(d);
+  });
+
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    [].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)});
+    count.textContent=(i+1)+' / '+slides.length;
+    if(location.hash!=='#'+(i+1)) history.replaceState(null,'','#'+(i+1));
+  }
+  function fit(){
+    var s=Math.min(window.innerWidth/1280,(window.innerHeight-54)/720);
+    stage.style.transform='scale('+s+')';
+  }
+
+  document.getElementById('next').addEventListener('click',function(){go(i+1)});
+  document.getElementById('prev').addEventListener('click',function(){go(i-1)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')  {e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft' ||e.key==='PageUp')                 {e.preventDefault();go(i-1)}
+    if(e.key==='Home'){go(0)} if(e.key==='End'){go(slides.length-1)}
+  });
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null)return; var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>50){go(dx<0?i+1:i-1)} x0=null;
+  },{passive:true});
+
+  window.addEventListener('resize',fit);
+  fit();
+  go(parseInt((location.hash||'#1').slice(1),10)-1||0);
+})();
+</script>
+</body>
+</html>
